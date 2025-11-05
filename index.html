@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>DIGESTY</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <!-- Tus estilos compilados/sueltos del ZIP -->
+    <!-- cámbialo al nombre real de tu css -->
+    <link rel="stylesheet" href="./styles.css" />
+
+    <!-- React y ReactDOM desde CDN -->
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+
+    <!-- Babel para poder usar JSX directamente en GitHub Pages -->
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <!-- Sonner (notificaciones) – versión browser; si usas otra, cámbiala -->
+    <!-- Nota: algunas libs de React no tienen UMD directo; si esta no carga, la puedes reemplazar por un toast propio -->
+    <script type="module">
+      // si tuvieras una versión ESM de sonner la podrías importar aquí
+    </script>
+
+    <style>
+      /* opcional: para que no se vea feo si aún no cargas tu CSS */
+      body {
+        margin: 0;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        background: #fff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="root"></div>
+
+    <!-- Aquí va toda tu app en JSX -->
+    <script type="text/babel">
+      const { useState } = React;
+
+      /************************************************************
+       * 1. Pega aquí tus componentes reales del ZIP
+       *    por ejemplo:
+       *    const Header = ({ cartItemsCount, onCartClick }) => ( ... );
+       *    const Hero = () => ( ... );
+       *    const Menu = ({ onAddToCart }) => ( ... );
+       *    const Cart = ({ ... }) => ( ... );
+       *    const Locations = () => ( ... );
+       *    const FAQ = () => ( ... );
+       *    const Footer = () => ( ... );
+       *
+       *  IMPORTANTE: no te cambié el nombre de los componentes
+       *  para que el código de abajo funcione igual.
+       ************************************************************/
+
+      // --- EJEMPLOS VACÍOS (QUITAR cuando pegues los tuyos) ---
+      // Los dejo solo para que no truene el navegador.
+      const Header = ({ cartItemsCount, onCartClick }) => (
+        <header style={{padding:"1rem",borderBottom:"1px solid #eee",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
+          <h1>DIGESTY</h1>
+          <button onClick={onCartClick}>
+            Carrito ({cartItemsCount})
+          </button>
+        </header>
+      );
+
+      const Hero = () => (
+        <section style={{padding:"2rem 1rem"}}>
+          <h2>Comidas suaves para estudiantes</h2>
+          <p>Reemplaza este contenido con tu componente real.</p>
+        </section>
+      );
+
+      const Menu = ({ onAddToCart }) => {
+        // este es un menú mínimo solo para que no truene
+        const items = [
+          { id: "1", name: "Pollo suave", price: 12 },
+          { id: "2", name: "Puré de verduras", price: 10 },
+        ];
+        return (
+          <section style={{padding:"1rem"}}>
+            <h3>Menú</h3>
+            <div style={{display:"flex",gap:"1rem"}}>
+              {items.map(item => (
+                <div key={item.id} style={{border:"1px solid #ddd",padding:"1rem"}}>
+                  <h4>{item.name}</h4>
+                  <p>S/ {item.price}.00</p>
+                  <button onClick={() => onAddToCart(item)}>Agregar</button>
+                </div>
+              ))}
+            </div>
+          </section>
+        );
+      };
+
+      const Locations = () => (
+        <section style={{padding:"1rem"}}>
+          <h3>Zonas de entrega</h3>
+          <p>Reemplaza con tu componente real.</p>
+        </section>
+      );
+
+      const FAQ = () => (
+        <section style={{padding:"1rem"}}>
+          <h3>Preguntas frecuentes</h3>
+          <p>Reemplaza con tu componente real.</p>
+        </section>
+      );
+
+      const Footer = () => (
+        <footer style={{padding:"1rem",borderTop:"1px solid #eee",textAlign:"center"}}>
+          <p>DIGESTY © {new Date().getFullYear()}</p>
+        </footer>
+      );
+
+      // Carrito lateral mínimo
+      const Cart = ({
+        isOpen,
+        onClose,
+        items,
+        onRemoveItem,
+        deliveryZone,
+        onDeliveryZoneChange,
+        onCheckout,
+      }) => {
+        if (!isOpen) return null;
+        const subtotal = items.reduce((sum, item) => sum + item.price * item.quantity, 0);
+        return (
+          <aside style={{
+            position:"fixed",
+            top:0,
+            right:0,
+            width:"320px",
+            height:"100vh",
+            background:"#fff",
+            borderLeft:"1px solid #ddd",
+            padding:"1rem",
+            overflowY:"auto"
+          }}>
+            <button onClick={onClose} style={{float:"right"}}>Cerrar</button>
+            <h3>Carrito</h3>
+            {items.length === 0 && <p>Tu carrito está vacío</p>}
+            {items.map(item => (
+              <div key={item.id} style={{display:"flex",justifyContent:"space-between",marginBottom:"0.5rem"}}>
+                <div>
+                  <strong>{item.name}</strong><br/>
+                  <small>x{item.quantity}</small>
+                </div>
+                <div>
+                  S/ {(item.price * item.quantity).toFixed(2)}
+                  <button onClick={() => onRemoveItem(item.id)} style={{marginLeft:"0.5rem"}}>X</button>
+                </div>
+              </div>
+            ))}
+            <hr />
+            <p><strong>Subtotal:</strong> S/ {subtotal.toFixed(2)}</p>
+            <label>
+              Zona de entrega:
+              <select
+                value={deliveryZone}
+                onChange={e => onDeliveryZoneChange(e.target.value)}
+                style={{width:"100%",marginTop:"0.5rem"}}
+              >
+                <option value="none">-- Selecciona --</option>
+                <option value="ucsp">UCSP (S/ 5)</option>
+                <option value="utp">UTP (S/ 5)</option>
+                <option value="unsa">UNSA (S/ 6)</option>
+                <option value="centro">Centro (S/ 7)</option>
+                <option value="sanlazaro">San Lázaro (S/ 6)</option>
+                <option value="yanahuara">Yanahuara (S/ 8)</option>
+              </select>
+            </label>
+            <button
+              onClick={onCheckout}
+              style={{marginTop:"1rem",width:"100%"}}
+            >
+              Terminar y pagar (WhatsApp)
+            </button>
+          </aside>
+        );
+      };
+
+      /************************************************************
+       * 2. Esta es tu App traducida a JSX para navegador
+       *    (basada en tu App.tsx)
+       ************************************************************/
+      function App() {
+        const [cartItems, setCartItems] = useState([]);
+        const [isCartOpen, setIsCartOpen] = useState(false);
+        const [deliveryZone, setDeliveryZone] = useState("none");
+
+        const handleAddToCart = (item) => {
+          setCartItems(prevItems => {
+            const existingItem = prevItems.find(cartItem => cartItem.id === item.id);
+
+            if (existingItem) {
+              // aquí podrías disparar tu toast real
+              return prevItems.map(cartItem =>
+                cartItem.id === item.id
+                  ? { ...cartItem, quantity: cartItem.quantity + 1 }
+                  : cartItem
+              );
+            }
+
+            return [...prevItems, { ...item, quantity: 1 }];
+          });
+        };
+
+        const handleRemoveItem = (itemId) => {
+          setCartItems(prevItems => prevItems.filter(item => item.id !== itemId));
+        };
+
+        const handleCheckout = () => {
+          if (cartItems.length === 0) {
+            alert("Tu carrito está vacío");
+            return;
+          }
+
+          if (deliveryZone === "none") {
+            alert("Selecciona una zona de entrega");
+            return;
+          }
+
+          const subtotal = cartItems.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+          const deliveryZones = [
+            { value: 'ucsp', label: 'UCSP', price: 5 },
+            { value: 'utp', label: 'UTP', price: 5 },
+            { value: 'unsa', label: 'UNSA', price: 6 },
+            { value: 'centro', label: 'Centro', price: 7 },
+            { value: 'sanlazaro', label: 'San Lázaro', price: 6 },
+            { value: 'yanahuara', label: 'Yanahuara', price: 8 },
+          ];
+          const deliveryInfo = deliveryZones.find(zone => zone.value === deliveryZone);
+          const deliveryPrice = deliveryInfo ? deliveryInfo.price : 0;
+          const total = subtotal + deliveryPrice;
+
+          let message = '🍽️ *Nuevo Pedido - DIGESTY*\\n\\n';
+          message += '*Productos:*\\n';
+          cartItems.forEach(item => {
+            message += `• ${item.name} x${item.quantity} - S/ ${(item.price * item.quantity).toFixed(2)}\\n`;
+          });
+          message += `\\n*Subtotal:* S/ ${subtotal.toFixed(2)}`;
+          message += `\\n*Delivery (${deliveryInfo?.label}):* S/ ${deliveryPrice.toFixed(2)}`;
+          message += `\\n*Total:* S/ ${total.toFixed(2)}`;
+          message += '\\n\\n_Por favor confirma tu pedido y dirección exacta._';
+
+          const phoneNumber = '51999999999'; // CAMBIA ESTE POR TU NÚMERO
+          const whatsappUrl = `https://wa.me/${phoneNumber}?text=${encodeURIComponent(message)}`;
+          window.open(whatsappUrl, '_blank');
+
+          // simular limpieza del carrito
+          setTimeout(() => {
+            setCartItems([]);
+            setDeliveryZone('none');
+            setIsCartOpen(false);
+          }, 2000);
+        };
+
+        const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+
+        return (
+          <div className="min-h-screen bg-white">
+            <Header
+              cartItemsCount={totalItems}
+              onCartClick={() => setIsCartOpen(true)}
+            />
+
+            <main>
+              <Hero />
+              <Menu onAddToCart={handleAddToCart} />
+              <Locations />
+              <FAQ />
+            </main>
+
+            <Footer />
+
+            <Cart
+              isOpen={isCartOpen}
+              onClose={() => setIsCartOpen(false)}
+              items={cartItems}
+              onRemoveItem={handleRemoveItem}
+              deliveryZone={deliveryZone}
+              onDeliveryZoneChange={setDeliveryZone}
+              onCheckout={handleCheckout}
+            />
+          </div>
+        );
+      }
+
+      /************************************************************
+       * 3. Montar la app
+       ************************************************************/
+      const root = ReactDOM.createRoot(document.getElementById("root"));
+      root.render(<App />);
+    </script>
+  </body>
+</html>
